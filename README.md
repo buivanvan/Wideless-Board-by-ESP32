@@ -1,3 +1,5 @@
+<img width="1375" height="629" alt="image" src="https://github.com/user-attachments/assets/c6c219b9-815b-4a4d-8bcd-fa2b2d4b7d00" />
+
 # ESP32-S3 Super Mini — Chuyển Bàn Phím USB Có Dây Thành Không Dây (BLE)
 
 Dự án dùng **ESP32-S3 Super Mini** làm bộ chuyển đổi **USB Host → Bluetooth Low Energy (BLE HID Keyboard)**, giúp biến bàn phím USB có dây thành bàn phím không dây kết nối với máy tính (Windows / macOS) và hiển thị mức pin **100%**.
