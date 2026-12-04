@@ -6,32 +6,41 @@ Dự án dùng **ESP32-S3 Super Mini** làm bộ chuyển đổi **USB Host → 
 
 ## 1. Sơ đồ đấu chân (USB Bàn Phím ↔ ESP32-S3 Super Mini)
 
-| Tín hiệu USB | Màu dây chuẩn | Chân ESP32-S3 Super Mini | Ghi chú |
+> **Quan trọng:** Trên mạch **ESP32-S3 Super Mini**, hai chân **GPIO 19 (`D-`)** và **GPIO 20 (`D+`)** **không có trên hàng chân cắm 2 bên**, mà được nối trực tiếp vào **cổng USB-C** trên mạch.
+
+Vì vậy, bạn kết nối bàn phím USB vào **cổng USB-C của ESP32-S3 Super Mini** theo 1 trong 2 cách sau:
+
+- **Cách 1 (Khuyên dùng — không cần hàn D+/D-):** Cắm một **đầu chuyển OTG USB-C (đực) → USB-A (cái)** vào cổng USB-C của ESP32-S3, rồi cắm bàn phím vào đó.
+- **Cách 2 (Cắt dây bàn phím để nhét gọn vào vỏ):** Hàn 4 dây bàn phím vào 1 **đầu jack USB-C đực 4 chân (V, G, D-, D+)** rồi cắm vào cổng USB-C của ESP32-S3.
+
+| Tín hiệu USB | Màu dây chuẩn | Vị trí nối trên ESP32-S3 Super Mini | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| **VBUS (+5V)** | **Đỏ (Red)** | **5V** | Cấp nguồn +5V cho bàn phím |
-| **GND** | **Đen (Black)** | **GND** | Mass chung |
-| **D-** | **Trắng (White)** | **GPIO 19** | Chân USB OTG D- phần cứng của ESP32-S3 |
-| **D+** | **Xanh lá (Green)** | **GPIO 20** | Chân USB OTG D+ phần cứng của ESP32-S3 |
+| **VBUS (+5V)** | **Đỏ (Red)** | **Chân 5V** (nối chung nguồn +5V) | Cấp nguồn +5V cho bàn phím & ESP32-S3 |
+| **GND** | **Đen (Black)** | **Chân GND** | Mass chung |
+| **D-** | **Trắng (White)** | **Chân D- của cổng USB-C** *(nội bộ là GPIO 19)* | Nối qua đầu chuyển OTG hoặc jack USB-C đực |
+| **D+** | **Xanh lá (Green)** | **Chân D+ của cổng USB-C** *(nội bộ là GPIO 20)* | Nối qua đầu chuyển OTG hoặc jack USB-C đực |
 | *Shield (tùy chọn)* | *Lưới bọc kim loại* | *GND (hoặc bỏ trống)* | Chống nhiễu cho dây cáp |
 
 ### Sơ đồ minh họa
 
 ```text
-  [ BÀN PHÍM USB ]                   [ ESP32-S3 SUPER MINI ]
-  ┌──────────────┐                   ┌─────────────────────┐
-  │ VBUS  (Đỏ)   ├───────────────────┤ 5V                  │
-  │ GND   (Đen)  ├───────────────────┤ GND                 │
-  │ D-    (Trắng)├───────────────────┤ GPIO 19             │
-  │ D+    (Xanh) ├───────────────────┤ GPIO 20             │
-  └──────────────┘                   └─────────────────────┘
-                                               ▲
-                                               │ Cấp nguồn 5V
-                                     ┌─────────┴─────────┐
-                                     │ Nguồn 5V / Pin    │
-                                     │ (5V → 5V, GND→GND)│
-                                     └───────────────────┘
+  [ BÀN PHÍM USB ]          [ ĐẦU CHUYỂN OTG / JACK USB-C ]     [ ESP32-S3 SUPER MINI ]
+  ┌──────────────┐          ┌─────────────────────────────┐     ┌─────────────────────┐
+  │ D-    (Trắng)├──────────┤ D-  (GPIO 19 nội bộ)        ├═════╡ Cổng USB-C          │
+  │ D+    (Xanh) ├──────────┤ D+  (GPIO 20 nội bộ)        ├═════╡ (USB OTG Host)      │
+  │ GND   (Đen)  ├────┬─────┤ GND                         │     │                     │
+  │ VBUS  (Đỏ)   ├──┐ │     └─────────────────────────────┘     │                     │
+  └──────────────┘  │ │                                         │                     │
+                    │ └─────────────────────────────────────────┤ GND                 │
+                    ├───────────────────────────────────────────┤ 5V                  │
+                    │                                           └─────────────────────┘
+                    │               ▲
+                    │               │ Nguồn +5V ổn định (Pin 3.7V + mạch Boost 5V)
+                    └───────────────┴──► Nối +5V chung cho cả ESP32-S3 và bàn phím
 ```
 
+> **Lưu ý về diode chống ngược trên ESP32-S3 Super Mini:** Một số bản mạch có diode chặn dòng đi ngược từ chân `5V` ra cổng USB-C. Nếu dùng đầu chuyển OTG mà thấy bàn phím không lên đèn, hãy cấp trực tiếp dây **+5V** từ mạch boost vào cả chân **5V của ESP32-S3** lẫn **dây Đỏ (VBUS) của bàn phím** như sơ đồ trên.
+>
 > **Lưu ý về màu dây:** 95% dây cáp USB dùng chuẩn màu **Đỏ (+5V) – Trắng (D-) – Xanh lá (D+) – Đen (GND)**. Nếu dây bàn phím của bạn dùng màu khác, hãy đo thông mạch từ đầu jack USB-A (nhìn vào mặt tiếp điểm đồng, từ trái sang phải: Chân 1 = `5V`, Chân 2 = `D-`, Chân 3 = `D+`, Chân 4 = `GND`).
 
 ---
